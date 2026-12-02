@@ -1,7 +1,7 @@
 -- +goose Up
 CREATE TABLE environmentals(
 id UUID PRIMARY KEY,
-time TIMESTAMP NOT NULL,
+created_at TIMESTAMP NOT NULL,
 temperature DECIMAL NOT NULL,
 humidity DECIMAL NOT NULL
 );
