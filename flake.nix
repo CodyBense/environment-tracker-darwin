@@ -1,5 +1,5 @@
 {
-  description = "Humidity tracker darwin web service";
+  description = "Environment tracker darwin web service";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
@@ -21,11 +21,11 @@
           ...
         }:
         let
-          cfg = config.services.humidity-tracker-darwin;
+          cfg = config.services.environment-tracker-darwin;
         in
         {
-          options.services.humidity-tracker-darwin = {
-            enable = lib.mkEnableOption "Humidity tracker darwin service";
+          options.services.environment-tracker-darwin = {
+            enable = lib.mkEnableOption "Environment tracker darwin service";
 
             port = lib.mkOption {
               type = lib.types.port;
@@ -35,7 +35,7 @@
 
             database.name = lib.mkOption {
               type = lib.types.str;
-              default = "humidity_tracker";
+              default = "environment_tracker";
               description = "Postgres database (and role) name";
             };
           };
@@ -60,8 +60,8 @@
               ];
             };
 
-            systemd.services.humidity-tracker-darwin = {
-              description = "Humidity Tracker Darwin Service";
+            systemd.services.environment-tracker-darwin = {
+              description = "Environment Tracker Darwin Service";
               wantedBy = [ "multi-user.target" ];
               after = [
                 "network.target"
@@ -77,7 +77,7 @@
                 ExecStartPre = "${pkgs.postgresql}/bin/psql --host=/run/postgresql --dbname=${cfg.database.name} --set=ON_ERROR_STOP=1 --file=${./schema.sql}";
                 ExecStart = "${
                   self.packages.${pkgs.stdenv.hostPlatform.system}.default
-                }/bin/humidity-tracker-darwin";
+                }/bin/environment-tracker-darwin";
                 Restart = "always";
                 Type = "simple";
                 User = cfg.database.name;
@@ -94,7 +94,7 @@
       in
       {
         packages.default = pkgs.buildGoModule {
-          pname = "humidity-tracker-darwin";
+          pname = "environment-tracker-darwin";
           version = "0.1.0";
           src = ./.;
           vendorHash = null;
@@ -102,7 +102,7 @@
 
         apps.default = {
           type = "app";
-          program = "${self.packages.${system}.default}/bin/humidity-tracker-darwin";
+          program = "${self.packages.${system}.default}/bin/environment-tracker-darwin";
         };
       }
     ))
