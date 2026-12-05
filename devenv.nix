@@ -14,6 +14,7 @@
   packages = with pkgs; [
     goose
     sqlc
+    nixos-firewall-tool
   ];
 
   # https://devenv.sh/languages/
@@ -27,6 +28,10 @@
     enable = true;
     listen_addresses = "localhost";
     port = 5432;
+    initialDatabases = [ { name = "darwin"; } ];
+    initialScript = ''
+      CREATE ROLE cody WITH LOGIN PASSWORD 'postgres' SUPERUSER;
+    '';
   };
 
   # https://devenv.sh/scripts/
