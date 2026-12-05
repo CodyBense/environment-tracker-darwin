@@ -6,7 +6,7 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/CodyBense/enviroment-tracker-darwin/internal/database"
+	"github.com/CodyBense/environment-tracker-darwin/internal/database"
 )
 
 // handlerPostEnv ...
