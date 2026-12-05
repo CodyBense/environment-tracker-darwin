@@ -1,4 +1,4 @@
-module github.com/CodyBense/enviroment-tracker-darwin
+module github.com/CodyBense/environment-tracker-darwin
 
 go 1.27.3
 
