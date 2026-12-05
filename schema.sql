@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS environmentals (
+id UUID PRIMARY KEY,
+created_at TIMESTAMP NOT NULL,
+temperature REAL NOT NULL,
+humidity REAL NOT NULL
+);
