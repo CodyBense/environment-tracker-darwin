@@ -15,9 +15,12 @@ func (cfg *apiConfig) handlerGetEnv(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		log.Fatalf("Error code: %d\nCouldn't get environmentals: %w\n", err)
 	}
+
 	for _, environmental := range environmentals {
 		printEnvironmental(environmental)
 	}
+
+	respondWithJSON(w, http.StatusOK, environmentals)
 
 }
 
