@@ -2,13 +2,13 @@ package main
 
 import (
 	"database/sql"
+	"encoding/json"
 	"log"
 	"net/http"
 
+	"github.com/CodyBense/enviroment-tracker-darwin/internal/config"
 	"github.com/CodyBense/enviroment-tracker-darwin/internal/database"
-	"github.com/joho/godotenv"
 	_ "github.com/lib/pq"
-	"os"
 )
 
 type apiConfig struct {
@@ -19,8 +19,11 @@ func main() {
 	const fileRootPath = "."
 	const port = "8001"
 
-	godotenv.Load()
-	dbURL := os.Getenv("DB_URL")
+	dbURL, err := config.Read()
+	if err != nil {
+		log.Fatal("Couldn't read config file")
+	}
+
 	if dbURL == "" {
 		log.Fatal("DB_URL must be set")
 	}
@@ -47,4 +50,17 @@ func main() {
 
 	log.Printf("Serving on port: %s\n\n", port)
 	log.Fatal(srv.ListenAndServe())
+}
+
+// respondWithJSON
+func respondWithJSON(w http.ResponseWriter, code int, payload interface{}) {
+	w.Header().Set("Content-Type", "application/json")
+	dat, err := json.Marshal(payload)
+	if err != nil {
+		log.Printf("Error marshalling JSON: %s", err)
+		w.WriteHeader(500)
+		return
+	}
+	w.WriteHeader(code)
+	w.Write(dat)
 }
