@@ -38,6 +38,7 @@ func Read() (string, error) {
 
 // getConfigFilePath ...
 func getConfigFilePath() (string, error) {
+	log.Println(os.Getenv("HOME"))
 	home, err := os.UserHomeDir()
 	log.Println(home)
 	if err != nil {
