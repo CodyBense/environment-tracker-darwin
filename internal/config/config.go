@@ -2,9 +2,9 @@ package config
 
 import (
 	"encoding/json"
+	"log"
 	"os"
 	"path/filepath"
-	"log"
 )
 
 const configFileName = ".humidityTrackerDarwinConfig.json"
@@ -38,13 +38,7 @@ func Read() (string, error) {
 
 // getConfigFilePath ...
 func getConfigFilePath() (string, error) {
-	log.Println(os.Getenv("HOME_DIR"))
-	home, err := os.UserHomeDir()
-	log.Println(home)
-	if err != nil {
-		return "", err
-	}
-
+	home := os.Getenv("HOME_DIR")
 	fullPath := filepath.Join(home, configFileName)
 	return fullPath, nil
 }
