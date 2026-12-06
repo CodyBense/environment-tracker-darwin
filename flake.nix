@@ -70,6 +70,7 @@
               ];
               requires = [ "postgresql.service" ];
               environment = {
+                HOME_DIR = "/home/cody";
                 PORT = toString cfg.port;
                 DATABASE_URL = "postgres:///${cfg.database.name}?host=/run/postgresql&user=${cfg.database.name}";
               };
