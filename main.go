@@ -21,7 +21,7 @@ func main() {
 
 	dbURL, err := config.Read()
 	if err != nil {
-		log.Fatalf("Couldn't read config file: %w\n", err)
+		log.Fatalf("Couldn't read config file: %v\n", err)
 	}
 
 	if dbURL == "" {
