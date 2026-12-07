@@ -37,7 +37,10 @@ func Read() (string, error) {
 
 // getConfigFilePath ...
 func getConfigFilePath() (string, error) {
-	home := os.Getenv("HOME_DIR")
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", err
+	}
 	fullPath := filepath.Join(home, configFileName)
 	return fullPath, nil
 }
