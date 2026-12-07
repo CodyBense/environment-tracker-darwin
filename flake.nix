@@ -33,22 +33,20 @@
               description = "Port to listen on";
             };
 
+            user = lib.mkOption {
+              type = lib.types.str;
+              default = "cody";
+              description = "Existing OS user the service runs as";
+            };
+
             database.name = lib.mkOption {
               type = lib.types.str;
-              default = "environment_tracker";
+              default = "darwin";
               description = "Postgres database (and role) name";
             };
           };
 
           config = lib.mkIf cfg.enable {
-            # Static user: peer auth needs the OS user name to match the DB
-            # role name, which DynamicUser can't give you reliably.
-            users.users.${cfg.database.name} = {
-              isSystemUser = true;
-              group = cfg.database.name;
-            };
-            users.groups.${cfg.database.name} = { };
-
             services.postgresql = {
               enable = true;
               ensureDatabases = [ cfg.database.name ];
@@ -58,6 +56,14 @@
                   ensureDBOwnership = true; # requires role name == database name
                 }
               ];
+              # Let the OS user running the service log in as the DB role over
+              # the unix socket, with no password.
+              identMap = ''
+                tracker-map ${cfg.user} ${cfg.database.name}
+              '';
+              authentication = lib.mkBefore ''
+                local ${cfg.database.name} ${cfg.database.name} peer map=tracker-map
+              '';
             };
 
             systemd.services.environment-tracker-darwin = {
@@ -70,19 +76,19 @@
               ];
               requires = [ "postgresql.service" ];
               environment = {
-                HOME_DIR = "/home/cody";
                 PORT = toString cfg.port;
                 DATABASE_URL = "postgres:///${cfg.database.name}?host=/run/postgresql&user=${cfg.database.name}";
               };
               serviceConfig = {
-                ExecStartPre = "${pkgs.postgresql}/bin/psql --host=/run/postgresql --dbname=${cfg.database.name} --set=ON_ERROR_STOP=1 --file=${./schema.sql}";
+                ExecStartPre = "${pkgs.postgresql}/bin/psql --host=/run/postgresql --username=${cfg.database.name} --dbname=${cfg.database.name} --set=ON_ERROR_STOP=1 --file=${./schema.sql}";
                 ExecStart = "${
                   self.packages.${pkgs.stdenv.hostPlatform.system}.default
                 }/bin/environment-tracker-darwin";
                 Restart = "always";
                 Type = "simple";
-                User = cfg.database.name;
-                Group = cfg.database.name;
+                # HOME is set from this user's passwd entry, so
+                # os.UserHomeDir() resolves to /home/cody.
+                User = cfg.user;
               };
             };
           };
